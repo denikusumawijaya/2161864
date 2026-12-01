@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gradient of a Line</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&family=Inter:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a patient tutor's workbook, clear and encouraging
+   IDEA: a squared-paper exercise book with the textbook's violet activity boxes
+   PICTURE: a live coordinate grid where students drag A and B and watch rise/run become m
+   COLOUR and TYPE: violet ink, white squared paper, orange for rise/run; Lexend + Inter
+   LAYOUT: violet header, explorer first, then lesson cards, then 50 practice questions */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfaff,#14111b);--ink:light-dark(#1d1830,#ece8f7);--mut:light-dark(#5c5575,#aaa3c0);
+--vi:light-dark(#5a3ea6,#ae98f5);--pan:light-dark(#f1ecff,#211b31);--card:light-dark(#ffffff,#1b1626);
+--line:light-dark(#ddd5f5,#352c4d);--grid:light-dark(#e6e0fa,#2a2340);--axis:light-dark(#3b3356,#c9c1e2);
+--acc:light-dark(#d9531c,#ff8c5a);--ok:light-dark(#1d7f47,#5fd394);--bad:light-dark(#c2303b,#ff7d86);
+--okbg:light-dark(#e6f6ec,#163225);--badbg:light-dark(#fde9ea,#3a1a20);--tri:light-dark(#d9ccff,#4a3a7a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Lexend,system-ui,sans-serif;line-height:1.15;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(30px,5vw,48px)}h2{font-size:clamp(24px,3.4vw,32px);color:var(--vi)}h3{font-size:19px}
+.id{display:block;font-style:italic;font-size:14px;color:var(--mut);margin-top:2px}
+p{margin:.3em 0 .9em}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1180px;margin:0 auto}
+header{background:light-dark(#4b2f99,#2a1f4a);color:#fff;background-image:linear-gradient(#ffffff14 1px,transparent 1px),linear-gradient(90deg,#ffffff14 1px,transparent 1px);background-size:24px 24px}
+header .id{color:#ddd3ff}header .tag{font-size:14px;opacity:.85;margin-bottom:10px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:6px;align-items:center;padding:8px max(3vw,12px);overflow-x:auto}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;font-weight:600;padding:10px 12px;border-radius:8px}
+nav a:hover{background:var(--pan)}
+.score{margin-left:auto;flex:none;font-size:14px;font-weight:600;color:var(--vi);display:flex;gap:8px;align-items:center}
+.meter{width:90px;height:8px;border-radius:4px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%;background:var(--ok);width:0}
+html{scroll-padding-top:70px;scroll-behavior:smooth}
+.explore{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+.board{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}
+.board svg{width:100%;height:auto;display:block;touch-action:none;user-select:none}
+.handle{cursor:grab;outline:none}.handle:focus circle{stroke:var(--acc);stroke-width:4}
+.read{font-size:17px}.big{font-family:Lexend;font-size:clamp(28px,4vw,40px);color:var(--vi);margin:6px 0}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 2px}
+.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 4px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:8px 16px;border-radius:10px;border:1.5px solid var(--vi);background:var(--card);color:var(--vi);cursor:pointer}
+button:hover{background:var(--pan)}button.pri{background:var(--vi);color:var(--bg)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-weight:600;font-size:14px;background:var(--pan);color:var(--vi)}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:16px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card svg{width:100%;max-width:140px;height:auto;display:block;margin-bottom:8px}
+.activity{background:var(--pan);border-left:6px solid var(--vi);border-radius:4px 14px 14px 4px;padding:18px 20px;margin:18px 0}
+.activity h3{color:var(--vi)}
+.warn{border-left-color:var(--acc)}.warn h3{color:var(--acc)}
+.formula{font-family:Lexend;font-size:22px;text-align:center;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;margin:12px 0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+ol.steps li{margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 20px}
+.chips button{min-height:40px;font-size:14px;padding:6px 12px}.chips button.on{background:var(--vi);color:var(--bg)}
+.q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+.q.right{border-color:var(--ok);box-shadow:inset 5px 0 0 var(--ok)}.q.wrong{border-color:var(--bad);box-shadow:inset 5px 0 0 var(--bad)}
+.qh{display:flex;gap:12px;align-items:baseline}.qn{flex:none;font-family:Lexend;font-weight:700;color:var(--vi);font-size:18px}
+.qs{font-size:13px;color:var(--mut)}
+.mini{max-width:260px;margin:8px 0}
+.ansrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.ansrow input{font:16px Inter,sans-serif;min-height:44px;width:180px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.opts{display:grid;gap:8px;margin-top:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.opts button{text-align:left;font-weight:400;color:var(--ink);border-color:var(--line)}
+.opts button.sel{border-color:var(--vi);background:var(--pan)}
+.opts button.good{border-color:var(--ok);background:var(--okbg)}.opts button.badc{border-color:var(--bad);background:var(--badbg)}
+.fb{margin-top:10px;font-weight:600}.fb.ok{color:var(--ok)}.fb.no{color:var(--bad)}
+.sol{margin-top:10px;background:var(--pan);border-radius:10px;padding:12px 16px;display:none}.sol.show{display:block}
+.sol .m{font-size:17px;margin:4px 0}
+.hint{font-size:14px;color:var(--mut);margin-top:6px;display:none}.hint.show{display:block}
+.link{border:none;background:none;min-height:36px;padding:4px 6px;font-size:14px;text-decoration:underline}
+footer{color:var(--mut);font-size:14px;text-align:center;padding:30px 16px}
+@media(max-width:820px){.explore,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.meter{display:none}.ansrow input{width:100%}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <div class="tag">Math Tutoring by Deni · Cambridge Mathematics Grade 10 · Coordinate geometry</div>
+  <h1>3.3 The gradient of a line</h1>
+  <p style="max-width:720px">How steep is a line? Learn to measure it with one number, <b>m</b>, then use it to spot parallel and perpendicular lines.
+  <span class="id">Seberapa curam sebuah garis? Pelajari cara mengukurnya dengan satu angka, m, lalu gunakan untuk mengenali garis sejajar dan tegak lurus.</span></p>
+ </div>
+</header>
+
+<nav><div class="wrap">
+ <a href="#explore">Explore</a><a href="#types">Types of gradient</a><a href="#parallel">Parallel &amp; perpendicular</a><a href="#proof">Proof</a><a href="#practice">Practice (50)</a>
+ <div class="score"><span id="scoreTxt">0 / 50</span><div class="meter"><i id="meterBar"></i></div></div>
+</div></nav>
+
+<section class="band" id="explore"><div class="wrap explore">
+ <div class="board"><svg id="exp" viewBox="0 0 420 420" aria-label="Coordinate grid with draggable points A and B"></svg></div>
+ <div>
+  <h2>Drag A and B</h2>
+  <p>The gradient tells you how much <b>y</b> goes up (rise) when <b>x</b> goes across (run). Drag the points, or select one and use the arrow keys.
+  <span class="id">Gradien menunjukkan seberapa besar y naik (rise) ketika x bergerak ke kanan (run). Geser titiknya, atau pilih titik lalu gunakan tombol panah.</span></p>
+  <div class="formula">m = <span id="fGen"></span></div>
+  <div class="read" id="expRead"></div>
+  <div class="btns">
+   <button id="swapBtn">Swap A and B</button>
+   <button data-pre="2,4,6,7">Figure 3.3</button>
+   <button data-pre="2,8,7,3">Downhill</button>
+   <button data-pre="1,5,8,5">Horizontal</button>
+   <button data-pre="5,1,5,9">Vertical</button>
+  </div>
+  <p class="qs">Tip: press “Swap A and B”. The numbers in the fraction change sign, but m stays the same.<span class="id">Tips: tekan “Swap”. Tanda pembilang dan penyebut berubah, tetapi m tetap sama.</span></p>
+ </div>
+</div></section>
+
+<section class="band" style="background:var(--pan)"><div class="wrap two">
+ <div>
+  <h2>The formula</h2>
+  <p>In everyday language a “line” can be curved, but in mathematics it usually means a straight line. Two points are enough to fix a straight line.
+  <span class="id">Dalam bahasa sehari-hari “garis” bisa melengkung, tetapi dalam matematika biasanya berarti garis lurus. Dua titik sudah cukup untuk menentukan garis lurus.</span></p>
+  <p>For A(x<sub>1</sub>, y<sub>1</sub>) and B(x<sub>2</sub>, y<sub>2</sub>), the gradient is the increase in y divided by the increase in x:
+  <span class="id">Untuk A(x₁, y₁) dan B(x₂, y₂), gradien adalah pertambahan y dibagi pertambahan x:</span></p>
+  <div class="formula">m = <span class="fr"><span>y<sub>2</sub> − y<sub>1</sub></span><span>x<sub>2</sub> − x<sub>1</sub></span></span> = <span class="fr"><span>rise</span><span>run</span></span></div>
+  <p>If both axes use the same scale, m = tan θ, where θ is the angle the line makes with the positive x-direction.
+  <span class="id">Jika kedua sumbu memakai skala yang sama, m = tan θ, dengan θ sudut antara garis dan arah sumbu-x positif.</span></p>
+ </div>
+ <div class="card">
+  <h3>Worked example (Figure 3.3)</h3>
+  <p>A(2, 4) and B(6, 7).<span class="id">A(2, 4) dan B(6, 7).</span></p>
+  <p class="m">rise = 7 − 4 = 3 &nbsp;·&nbsp; run = 6 − 2 = 4</p>
+  <p class="m" style="font-size:20px">m = <span class="fr"><span>7 − 4</span><span>6 − 2</span></span> = <span class="fr"><span>3</span><span>4</span></span></p>
+  <p>θ = tan<sup>−1</sup>(0.75) ≈ 36.9°</p>
+  <h3>Common mistakes</h3>
+  <ul>
+   <li>Subtract in the <b>same order</b> on top and bottom.<span class="id">Kurangkan dengan urutan yang sama di pembilang dan penyebut.</span></li>
+   <li>y goes on <b>top</b>, x on the bottom.<span class="id">y di atas (pembilang), x di bawah (penyebut).</span></li>
+   <li>Watch double negatives: 3 − (−1) = 4.<span class="id">Hati-hati tanda negatif ganda: 3 − (−1) = 4.</span></li>
+  </ul>
+ </div>
+</div></section>
+
+<section class="band" id="types"><div class="wrap">
+ <h2>Four kinds of line (Figure 3.4)</h2>
+ <p>Read every line from left to right.<span class="id">Baca setiap garis dari kiri ke kanan.</span></p>
+ <div class="grid4" id="typeCards"></div>
+ <div class="activity">
+  <h3>Activity 3.1 — Does the order matter?</h3>
+  <p>Pick any two points on a line and call them (x<sub>1</sub>, y<sub>1</sub>) and (x<sub>2</sub>, y<sub>2</sub>). If you swap them, top and bottom both change sign, so the fraction is unchanged:
+  <span class="id">Ambil dua titik pada garis. Jika ditukar, pembilang dan penyebut sama-sama berubah tanda, sehingga hasilnya tidak berubah:</span></p>
+  <div class="formula" style="font-size:19px"><span class="fr"><span>y<sub>1</sub> − y<sub>2</sub></span><span>x<sub>1</sub> − x<sub>2</sub></span></span> = <span class="fr"><span>−(y<sub>2</sub> − y<sub>1</sub>)</span><span>−(x<sub>2</sub> − x<sub>1</sub>)</span></span> = <span class="fr"><span>y<sub>2</sub> − y<sub>1</sub></span><span>x<sub>2</sub> − x<sub>1</sub></span></span></div>
+  <p><b>Answer: No, it does not matter</b>, as long as you use the same order on top and bottom.<span class="id">Jawaban: Tidak berpengaruh, asalkan urutannya sama di atas dan di bawah.</span></p>
+ </div>
+</div></section>
+
+<section class="band" id="parallel" style="background:var(--pan)"><div class="wrap explore">
+ <div class="board"><svg id="perp" viewBox="0 0 420 420" aria-label="Two perpendicular lines through the origin"></svg></div>
+ <div>
+  <h2>Parallel and perpendicular lines</h2>
+  <p><b>Parallel</b> lines have the same slope: <b>m<sub>1</sub> = m<sub>2</sub></b>.<span class="id">Garis sejajar memiliki kemiringan yang sama: m₁ = m₂.</span></p>
+  <p><b>Perpendicular</b> lines meet at 90°: <b>m<sub>1</sub> × m<sub>2</sub> = −1</b>, so <span style="white-space:nowrap">m<sub>2</sub> = −<span class="fr"><span>1</span><span>m<sub>1</sub></span></span></span> (flip the fraction and change the sign).
+  <span class="id">Garis tegak lurus berpotongan 90°: m₁ × m₂ = −1, jadi m₂ = −1/m₁ (balik pecahannya dan ubah tandanya).</span></p>
+  <p>Drag point <b style="color:var(--vi)">Q</b>. Line L<sub>2</sub> is L<sub>1</sub> turned through 90°: its step triangle is the same triangle, rotated.
+  <span class="id">Geser titik Q. Garis L₂ adalah L₁ yang diputar 90°: segitiga langkahnya sama, hanya diputar.</span></p>
+  <div class="read" id="perpRead"></div>
+  <div class="btns"><button id="stretchBtn">Stretch the y-axis ×2</button><button data-q="4,2">Activity 3.2</button></div>
+  <div class="activity warn" style="margin-top:6px"><h3>Careful!</h3>
+  <p>Lines with m<sub>1</sub>m<sub>2</sub> = −1 only <i>look</i> perpendicular when both axes use the same scale. Try the stretch button.
+  <span class="id">Garis dengan m₁m₂ = −1 hanya terlihat tegak lurus jika kedua sumbu memakai skala yang sama. Coba tombol stretch.</span></p></div>
+ </div>
+</div>
+<div class="wrap"><div class="activity">
+ <h3>Activity 3.2</h3>
+ <p>L<sub>1</sub> joins (0, 2) to (4, 4): m<sub>1</sub> = <span class="fr"><span>4 − 2</span><span>4 − 0</span></span> = <span class="fr"><span>1</span><span>2</span></span>. A perpendicular line L<sub>2</sub> needs m<sub>2</sub> = −2, because <span class="fr"><span>1</span><span>2</span></span> × (−2) = −1.
+ <span class="id">L₁ melalui (0, 2) dan (4, 4) sehingga m₁ = 1/2. Garis L₂ yang tegak lurus harus memiliki m₂ = −2, karena 1/2 × (−2) = −1.</span></p>
+ <p><b>Exception:</b> a horizontal line (m = 0) is perpendicular to a vertical line (m undefined). The rule m<sub>1</sub>m<sub>2</sub> = −1 does not apply to that pair.
+ <span class="id">Pengecualian: garis horizontal (m = 0) tegak lurus dengan garis vertikal (m tak terdefinisi). Aturan m₁m₂ = −1 tidak berlaku untuk pasangan ini.</span></p>
+</div></div></section>
+
+<section class="band" id="proof"><div class="wrap two">
+ <div class="board"><svg viewBox="0 0 340 270" aria-label="Figure 3.6, congruent triangles ABE and BCD">
+  <g stroke-linejoin="round">
+   <polygon points="30,170 190,170 190,70" fill="var(--tri)" stroke="var(--vi)" stroke-width="2.5"/>
+   <polygon points="190,70 190,230 290,230" fill="light-dark(#ffe1d2,#4d2c1f)" stroke="var(--acc)" stroke-width="2.5"/>
+   <path d="M180 170v-10h10M190 220h10v10" fill="none" stroke="var(--axis)" stroke-width="1.5"/>
+   <path d="M60 170a30 30 0 0 0 -2 -12" fill="none" stroke="var(--vi)" stroke-width="2"/>
+   <path d="M190 100a30 30 0 0 0 10 -2" fill="none" stroke="var(--acc)" stroke-width="2"/>
+  </g>
+  <g font-family="Lexend" font-size="15" fill="var(--ink)">
+   <text x="12" y="176">A</text><text x="184" y="60">B</text><text x="198" y="188">E</text><text x="174" y="248">D</text><text x="296" y="236">C</text>
+   <text x="68" y="164" fill="var(--vi)">θ</text><text x="196" y="118" fill="var(--acc)">θ</text>
+   <text x="100" y="190" fill="var(--vi)">p</text><text x="168" y="125" fill="var(--vi)">q</text>
+   <text x="236" y="250" fill="var(--acc)">q</text><text x="160" y="205" fill="var(--acc)">p</text>
+   <text x="70" y="110" fill="var(--vi)" font-size="13">gradient m₁</text><text x="248" y="150" fill="var(--acc)" font-size="13">gradient m₂</text>
+  </g></svg></div>
+ <div>
+  <h2>Activity 3.3 — Why m<sub>1</sub>m<sub>2</sub> = −1</h2>
+  <p>AB and BC are equal in length and perpendicular.<span class="id">AB dan BC sama panjang dan saling tegak lurus.</span></p>
+  <ol class="steps">
+   <li>∠ABE = 90° − θ. Since ∠ABC = 90°, ∠EBC = 90° − (90° − θ) = θ.<span class="id">Karena ∠ABC = 90°, sudut di B pada segitiga BCD juga θ.</span></li>
+   <li>Triangles ABE and BCD each have a right angle, an angle θ and equal hypotenuses AB = BC, so they are <b>congruent</b>.<span class="id">Kedua segitiga punya sudut siku-siku, sudut θ, dan sisi miring sama panjang, jadi kongruen.</span></li>
+   <li>So BD = AE = p and DC = BE = q.<span class="id">Akibatnya BD = AE = p dan DC = BE = q.</span></li>
+   <li>A → B: right p, up q, so m<sub>1</sub> = <span class="fr"><span>q</span><span>p</span></span>. B → C: right q, down p, so m<sub>2</sub> = <span class="fr"><span>−p</span><span>q</span></span>.<span class="id">Dari A ke B: kanan p, naik q. Dari B ke C: kanan q, turun p.</span></li>
+   <li>m<sub>1</sub> × m<sub>2</sub> = <span class="fr"><span>q</span><span>p</span></span> × <span class="fr"><span>−p</span><span>q</span></span> = <b>−1</b> ∎</li>
+  </ol>
+ </div>
+</div></section>
+
+<section class="band" id="practice" style="background:var(--pan)"><div class="wrap">
+ <h2>Practice: 50 questions</h2>
+ <p>Type a whole number, a fraction like <b>-3/4</b>, or a decimal. For a vertical line, type <b>undefined</b>. Every question has a full explanation.
+ <span class="id">Ketik bilangan bulat, pecahan seperti -3/4, atau desimal. Untuk garis vertikal, ketik undefined. Setiap soal dilengkapi pembahasan lengkap.</span></p>
+ <div class="chips" id="chips"></div>
+ <div id="qs"></div>
+ <div class="btns"><button id="resetBtn">Reset all answers</button></div>
+</div></section>
+
+<footer>Math Tutoring by Deni · Cambridge Grade 10 · 3.3 The gradient of a line</footer>
+
+<script>
+{
+const f=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+const neg=n=>n<0?'−'+Math.abs(n):''+n;
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};
+const simp=(n,d)=>{if(d===0)return'undefined';if(n===0)return'0';const s=Math.sign(n)*Math.sign(d);n=Math.abs(n);d=Math.abs(d);const g=gcd(n,d);n/=g;d/=g;return(s<0?'−':'')+(d===1?n:f(n,d))};
+const sub=(a,b)=>b<0?`${neg(a)} − (${neg(b)})`:`${neg(a)} − ${b}`;
+const NS='http://www.w3.org/2000/svg';
+
+/* ---------- Gradient explorer ---------- */
+const ex=document.getElementById('exp');let A={x:2,y:4},B={x:6,y:7},drag=null;
+const X=x=>30+x*36,Y=y=>390-y*36;
+function drawExp(){
+ let g='<defs><clipPath id="cg"><rect x="30" y="30" width="360" height="360"/></clipPath></defs>';
+ for(let i=0;i<=10;i++)g+=`<line x1="${X(i)}" y1="30" x2="${X(i)}" y2="390" stroke="var(--grid)"/><line x1="30" y1="${Y(i)}" x2="390" y2="${Y(i)}" stroke="var(--grid)"/>`;
+ g+=`<line x1="30" y1="390" x2="400" y2="390" stroke="var(--axis)" stroke-width="2"/><line x1="30" y1="390" x2="30" y2="20" stroke="var(--axis)" stroke-width="2"/>`;
+ for(let i=1;i<=10;i++)g+=`<text x="${X(i)}" y="408" font-size="12" text-anchor="middle" fill="var(--mut)">${i}</text><text x="20" y="${Y(i)+4}" font-size="12" text-anchor="end" fill="var(--mut)">${i}</text>`;
+ g+=`<text x="16" y="408" font-size="12" fill="var(--mut)">O</text>`;
+ const dx=B.x-A.x,dy=B.y-A.y;
+ if(dx===0)g+=`<line clip-path="url(#cg)" x1="${X(A.x)}" y1="${Y(-1)}" x2="${X(A.x)}" y2="${Y(11)}" stroke="var(--vi)" stroke-width="3"/>`;
+ else{const m=dy/dx;g+=`<line clip-path="url(#cg)" x1="${X(-1)}" y1="${Y(A.y+m*(-1-A.x))}" x2="${X(11)}" y2="${Y(A.y+m*(11-A.x))}" stroke="var(--vi)" stroke-width="3"/>`}
+ if(dx!==0&&dy!==0){
+  g+=`<polygon points="${X(A.x)},${Y(A.y)} ${X(B.x)},${Y(A.y)} ${X(B.x)},${Y(B.y)}" fill="var(--tri)" fill-opacity=".7"/>`;
+  g+=`<line x1="${X(A.x)}" y1="${Y(A.y)}" x2="${X(B.x)}" y2="${Y(A.y)}" stroke="var(--acc)" stroke-width="2.5" stroke-dasharray="6 4"/><line x1="${X(B.x)}" y1="${Y(A.y)}" x2="${X(B.x)}" y2="${Y(B.y)}" stroke="var(--acc)" stroke-width="2.5" stroke-dasharray="6 4"/>`;
+  const ry=Y(A.y)+(dy>0?20:-10),rx=X(B.x)+(dx>0?8:-8);
+  g+=`<text x="${(X(A.x)+X(B.x))/2}" y="${ry}" text-anchor="middle" font-size="14" font-weight="600" fill="var(--acc)">run ${neg(dx)}</text>`;
+  g+=`<text x="${rx}" y="${(Y(A.y)+Y(B.y))/2+5}" text-anchor="${dx>0?'start':'end'}" font-size="14" font-weight="600" fill="var(--acc)">rise ${neg(dy)}</text>`;
+ }
+ for(const [P,n] of [[A,'A'],[B,'B']]){
+  const lx=X(P.x)+(P.x>8?-14:14),an=P.x>8?'end':'start';
+  g+=`<g class="handle" tabindex="0" data-p="${n}" role="slider" aria-label="Point ${n} (${P.x}, ${P.y})"><circle cx="${X(P.x)}" cy="${Y(P.y)}" r="16" fill="transparent"/><circle cx="${X(P.x)}" cy="${Y(P.y)}" r="9" fill="var(--vi)" stroke="var(--card)" stroke-width="3"/></g>`;
+  g+=`<text x="${lx}" y="${Y(P.y)-12}" text-anchor="${an}" font-family="Lexend" font-size="15" font-weight="600" fill="var(--ink)">${n}(${P.x}, ${P.y})</text>`;
+ }
+ ex.innerHTML=g;
+ document.getElementById('fGen').innerHTML=f(sub(B.y,A.y),sub(B.x,A.x))+' = '+f(neg(dy),neg(dx));
+ let type,ang='';
+ if(dx===0)type='<span class="pill">vertical · undefined gradient</span>';
+ else if(dy===0)type='<span class="pill">horizontal · gradient 0</span>';
+ else type=`<span class="pill">${dy/dx>0?'uphill · positive':'downhill · negative'}</span>`;
+ if(dx!==0)ang=`θ = tan<sup>−1</sup>(${(+(dy/dx).toFixed(3))}) ≈ ${(Math.atan(dy/dx)*180/Math.PI).toFixed(1)}°`;
+ document.getElementById('expRead').innerHTML=`<div class="big">m = ${simp(dy,dx)}</div>${type}<p style="margin-top:8px">${ang}</p>`;
+}
+function svgPt(svg,e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
+const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+function moveTo(n,x,y){const P=n==='A'?A:B,O=n==='A'?B:A;if(x===O.x&&y===O.y)return;P.x=x;P.y=y;drawExp();const h=ex.querySelector(`[data-p="${n}"]`);if(h&&document.activeElement!==h&&drag===null&&kbd)h.focus()}
+let kbd=false;
+ex.addEventListener('pointerdown',e=>{const h=e.target.closest('.handle');if(!h)return;drag=h.dataset.p;ex.setPointerCapture(e.pointerId);e.preventDefault()});
+ex.addEventListener('pointermove',e=>{if(!drag)return;const p=svgPt(ex,e);moveTo(drag,cl(Math.round((p.x-30)/36),0,10),cl(Math.round((390-p.y)/36),0,10))});
+ex.addEventListener('pointerup',()=>drag=null);ex.addEventListener('pointercancel',()=>drag=null);
+ex.addEventListener('keydown',e=>{const h=e.target.closest('.handle');if(!h)return;const P=h.dataset.p==='A'?A:B;const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];if(!d)return;e.preventDefault();kbd=true;moveTo(h.dataset.p,cl(P.x+d[0],0,10),cl(P.y+d[1],0,10));ex.querySelector(`[data-p="${h.dataset.p}"]`).focus();kbd=false});
+document.getElementById('swapBtn').onclick=()=>{[A,B]=[B,A];drawExp()};
+document.querySelectorAll('[data-pre]').forEach(b=>b.onclick=()=>{const v=b.dataset.pre.split(',').map(Number);A={x:v[0],y:v[1]};B={x:v[2],y:v[3]};drawExp()});
+drawExp();
+
+/* ---------- Type cards ---------- */
+const types=[
+ ['Positive','uphill ↗','Garis naik: gradien positif',[[10,70],[90,20]]],
+ ['Negative','downhill ↘','Garis turun: gradien negatif',[[10,20],[90,70]]],
+ ['Zero','horizontal →','Garis mendatar: gradien 0',[[10,50],[90,50]]],
+ ['Undefined','vertical ↑','Garis tegak: gradien tak terdefinisi (tak hingga)',[[50,8],[50,82]]]];
+document.getElementById('typeCards').innerHTML=types.map(t=>`<div class="card"><svg viewBox="0 0 100 90"><rect x="2" y="2" width="96" height="86" rx="8" fill="var(--pan)"/><line x1="${t[3][0][0]}" y1="${t[3][0][1]}" x2="${t[3][1][0]}" y2="${t[3][1][1]}" stroke="var(--vi)" stroke-width="5" stroke-linecap="round"/></svg><h3>${t[0]}</h3><div>${t[1]}</div><span class="id">${t[2]}</span></div>`).join('');
+
+/* ---------- Perpendicular explorer ---------- */
+const pp=document.getElementById('perp');let Q={a:3,b:1},k=1,pdrag=false;
+const PX=x=>210+x*36,PY=y=>210-y*36*k;
+function drawPerp(){
+ let g='<defs><clipPath id="cp"><rect x="12" y="12" width="396" height="396"/></clipPath></defs><g clip-path="url(#cp)">';
+ for(let i=-6;i<=6;i++){g+=`<line x1="${PX(i)}" y1="0" x2="${PX(i)}" y2="420" stroke="var(--grid)"/>`}
+ for(let i=-12;i<=12;i++){g+=`<line x1="0" y1="${PY(i)}" x2="420" y2="${PY(i)}" stroke="var(--grid)"/>`}
+ g+=`<line x1="0" y1="210" x2="420" y2="210" stroke="var(--axis)" stroke-width="1.5"/><line x1="210" y1="0" x2="210" y2="420" stroke="var(--axis)" stroke-width="1.5"/>`;
+ const {a,b}=Q,R={a:-b,b:a};
+ g+=`<polygon points="210,210 ${PX(a)},210 ${PX(a)},${PY(b)}" fill="var(--tri)" fill-opacity=".7"/>`;
+ g+=`<polygon points="210,210 210,${PY(R.b)} ${PX(R.a)},${PY(R.b)}" fill="light-dark(#ffd9c6,#4d2c1f)" fill-opacity=".8"/>`;
+ g+=`<line x1="${PX(-a*3)}" y1="${PY(-b*3)}" x2="${PX(a*3)}" y2="${PY(b*3)}" stroke="var(--vi)" stroke-width="3"/>`;
+ g+=`<line x1="${PX(-R.a*3)}" y1="${PY(-R.b*3)}" x2="${PX(R.a*3)}" y2="${PY(R.b*3)}" stroke="var(--acc)" stroke-width="3"/>`;
+ if(k===1){const L=Math.hypot(a,b),u=[a/L*14,-b/L*14],v=[R.a/L*14,-R.b/L*14];g+=`<path d="M${210+u[0]} ${210+u[1]}l${v[0]} ${v[1]}l${-u[0]} ${-u[1]}" fill="none" stroke="var(--ink)" stroke-width="1.5"/>`}
+ g+=`<circle cx="${PX(R.a)}" cy="${PY(R.b)}" r="7" fill="var(--acc)"/><text x="${PX(R.a)+10}" y="${PY(R.b)-10}" font-family="Lexend" font-size="14" fill="var(--acc)">R(${neg(R.a)}, ${neg(R.b)})</text>`;
+ g+=`<g class="handle" tabindex="0" role="slider" aria-label="Point Q (${a}, ${b})"><circle cx="${PX(a)}" cy="${PY(b)}" r="16" fill="transparent"/><circle cx="${PX(a)}" cy="${PY(b)}" r="9" fill="var(--vi)" stroke="var(--card)" stroke-width="3"/></g><text x="${PX(a)+12}" y="${PY(b)-12}" font-family="Lexend" font-size="14" font-weight="600" fill="var(--vi)">Q(${neg(a)}, ${neg(b)})</text>`;
+ g+='</g>';pp.innerHTML=g;
+ let r;
+ if(a===0)r=`L<sub>1</sub> is vertical, L<sub>2</sub> is horizontal (m<sub>2</sub> = 0). Perpendicular, but m<sub>1</sub>m<sub>2</sub> = −1 cannot be used.`;
+ else if(b===0)r=`L<sub>1</sub> is horizontal (m<sub>1</sub> = 0), L<sub>2</sub> is vertical. Perpendicular, but m<sub>1</sub>m<sub>2</sub> = −1 cannot be used.`;
+ else r=`<div class="big" style="font-size:26px"><span style="color:var(--vi)">m<sub>1</sub> = ${simp(b,a)}</span> &nbsp; <span style="color:var(--acc)">m<sub>2</sub> = ${simp(-a,b)}</span></div><p>m<sub>1</sub> × m<sub>2</sub> = ${b*a<0?'('+simp(b,a)+')':simp(b,a)} × ${b*a>0?'('+simp(-a,b)+')':simp(-a,b)} = <b>−1</b></p>`;
+ document.getElementById('perpRead').innerHTML=r+(k!==1?'<p style="color:var(--acc);font-weight:600">y-axis stretched: m₁m₂ is still −1, but the lines no longer look perpendicular.</p>':'');
+}
+pp.addEventListener('pointerdown',e=>{if(!e.target.closest('.handle'))return;pdrag=true;pp.setPointerCapture(e.pointerId);e.preventDefault()});
+pp.addEventListener('pointermove',e=>{if(!pdrag)return;const p=svgPt(pp,e);const a=cl(Math.round((p.x-210)/36),-5,5),b=cl(Math.round((210-p.y)/(36*k)),-5,5);if((a||b)&&(a!==Q.a||b!==Q.b)){Q={a,b};drawPerp()}});
+pp.addEventListener('pointerup',()=>pdrag=false);pp.addEventListener('pointercancel',()=>pdrag=false);
+pp.addEventListener('keydown',e=>{const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];if(!d)return;e.preventDefault();const a=cl(Q.a+d[0],-5,5),b=cl(Q.b+d[1],-5,5);if(a||b){Q={a,b};drawPerp();pp.querySelector('.handle').focus()}});
+document.getElementById('stretchBtn').onclick=e=>{k=k===1?2:1;e.target.textContent=k===1?'Stretch the y-axis ×2':'Use equal scales';drawPerp()};
+document.querySelector('[data-q]').onclick=()=>{Q={a:4,b:2};drawPerp()};
+drawPerp();
+
+/* ---------- Mini graphs for questions ---------- */
+function mini(p1,p2,xr,yr){const W=240,H=200,sx=(W-20)/(xr[1]-xr[0]),sy=(H-20)/(yr[1]-yr[0]);const mx=x=>10+(x-xr[0])*sx,my=y=>H-10-(y-yr[0])*sy;
+ let g=`<svg class="mini" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" rx="8" fill="var(--bg)"/>`;
+ for(let i=xr[0];i<=xr[1];i++)g+=`<line x1="${mx(i)}" y1="10" x2="${mx(i)}" y2="${H-10}" stroke="var(--grid)"/>`;
+ for(let i=yr[0];i<=yr[1];i++)g+=`<line x1="10" y1="${my(i)}" x2="${W-10}" y2="${my(i)}" stroke="var(--grid)"/>`;
+ g+=`<line x1="10" y1="${my(0)}" x2="${W-10}" y2="${my(0)}" stroke="var(--axis)" stroke-width="1.5"/><line x1="${mx(0)}" y1="10" x2="${mx(0)}" y2="${H-10}" stroke="var(--axis)" stroke-width="1.5"/>`;
+ for(let i=xr[0];i<=xr[1];i++)if(i)g+=`<text x="${mx(i)}" y="${my(0)+13}" font-size="10" text-anchor="middle" fill="var(--mut)">${neg(i)}</text>`;
+ for(let i=yr[0];i<=yr[1];i++)if(i)g+=`<text x="${mx(0)-4}" y="${my(i)+3}" font-size="10" text-anchor="end" fill="var(--mut)">${neg(i)}</text>`;
+ g+=`<line x1="${mx(p1[0])}" y1="${my(p1[1])}" x2="${mx(p2[0])}" y2="${my(p2[1])}" stroke="var(--vi)" stroke-width="3" stroke-linecap="round"/>`;
+ for(const p of [p1,p2])g+=`<circle cx="${mx(p[0])}" cy="${my(p[1])}" r="4.5" fill="var(--acc)"/>`;
+ return g+'</svg>'}
+
+/* ---------- 50 questions ---------- */
+const S={A:'Gradient from two points',B:'Reading lines',C:'Missing coordinate',D:'Parallel & perpendicular',E:'Applications'};
+const two=(x1,y1,x2,y2)=>`m = ${f(sub(y2,y1),sub(x2,x1))} = ${simp(y2-y1,x2-x1)}`;
+const QS=[
+{s:'A',q:'Find the gradient of the line joining (1, 2) and (3, 8).',qi:'Tentukan gradien garis yang melalui (1, 2) dan (3, 8).',a:3,x:[two(1,2,3,8)],xi:'Selisih y = 6, selisih x = 2, jadi m = 6 ÷ 2 = 3. Gradien positif, garis naik.'},
+{s:'A',q:'Find the gradient of the line joining A(2, 4) and B(6, 7). (This is Figure 3.3.)',qi:'Tentukan gradien garis yang melalui A(2, 4) dan B(6, 7).',a:.75,x:[two(2,4,6,7),'rise = 3, run = 4'],xi:'Naik 3 satuan untuk setiap 4 satuan ke kanan, jadi m = 3/4.'},
+{s:'A',q:'Find the gradient of the line joining (−1, 5) and (3, −3).',qi:'Tentukan gradien garis yang melalui (−1, 5) dan (3, −3).',a:-2,x:[two(-1,5,3,-3),`= ${f('−8','4')} = −2`],xi:'Hati-hati: 3 − (−1) = 4. Pembilang −8, jadi m = −2 (garis turun).'},
+{s:'A',q:'Find the gradient of the line joining (0, 0) and (5, 2).',qi:'Tentukan gradien garis yang melalui (0, 0) dan (5, 2).',a:.4,x:[two(0,0,5,2)],xi:'m = 2/5 = 0,4.'},
+{s:'A',q:'Find the gradient of the line joining (−4, −1) and (2, 2).',qi:'Tentukan gradien garis yang melalui (−4, −1) dan (2, 2).',a:.5,x:[two(-4,-1,2,2),`= ${f(3,6)} = ${f(1,2)}`],xi:'2 − (−1) = 3 dan 2 − (−4) = 6, jadi m = 3/6 = 1/2.'},
+{s:'A',q:'Find the gradient of the line joining (3, 7) and (−2, 7).',qi:'Tentukan gradien garis yang melalui (3, 7) dan (−2, 7).',a:0,x:[two(3,7,-2,7),`= ${f(0,'−5')} = 0`],xi:'Nilai y sama, jadi garis horizontal dan gradiennya 0.'},
+{s:'A',q:'Find the gradient of the line joining (5, 1) and (5, 9).',qi:'Tentukan gradien garis yang melalui (5, 1) dan (5, 9).',a:'u',x:[`m = ${f('9 − 1','5 − 5')} = ${f(8,0)}`,'Division by 0 is impossible, so the gradient is undefined (infinite). The line is vertical.'],xi:'Nilai x sama, jadi garis vertikal. Pembagian dengan 0 tidak terdefinisi.'},
+{s:'A',q:'Find the gradient of the line joining (−3, 4) and (1, −2).',qi:'Tentukan gradien garis yang melalui (−3, 4) dan (1, −2).',a:-1.5,x:[two(-3,4,1,-2),`= ${f('−6','4')} = −${f(3,2)}`],xi:'−2 − 4 = −6 dan 1 − (−3) = 4. Sederhanakan −6/4 menjadi −3/2.'},
+{s:'A',q:'Find the gradient of the line joining (2.5, 1) and (4, 4).',qi:'Tentukan gradien garis yang melalui (2,5; 1) dan (4, 4).',a:2,x:[`m = ${f('4 − 1','4 − 2.5')} = ${f(3,'1.5')} = 2`],xi:'Koordinat desimal tetap memakai rumus yang sama: 3 ÷ 1,5 = 2.'},
+{s:'A',q:'Find the gradient of the line joining (−6, −5) and (−2, −13).',qi:'Tentukan gradien garis yang melalui (−6, −5) dan (−2, −13).',a:-2,x:[two(-6,-5,-2,-13),`= ${f('−8','4')} = −2`],xi:'−13 − (−5) = −8 dan −2 − (−6) = 4, jadi m = −2.'},
+{s:'A',q:'Find the gradient of the line joining (−2, −3) and (4, 1).',qi:'Tentukan gradien garis yang melalui (−2, −3) dan (4, 1).',a:2/3,tol:.01,x:[two(-2,-3,4,1),`= ${f(4,6)} = ${f(2,3)}`],xi:'1 − (−3) = 4 dan 4 − (−2) = 6, jadi m = 4/6 = 2/3.'},
+{s:'A',q:'Find the gradient of the line joining (a, 2a) and (3a, 8a), where a ≠ 0.',qi:'Tentukan gradien garis yang melalui (a, 2a) dan (3a, 8a), dengan a ≠ 0.',a:3,x:[`m = ${f('8a − 2a','3a − a')} = ${f('6a','2a')} = 3`],xi:'Huruf a saling menghilangkan, jadi gradiennya selalu 3.'},
+{s:'B',q:'Line A in Figure 3.4 passes through (1, 2) and (3, 3). Find its gradient.',qi:'Garis A pada Gambar 3.4 melalui (1, 2) dan (3, 3). Tentukan gradiennya.',g:[[1,2],[3,3],[0,5],[0,5]],a:.5,x:[two(1,2,3,3)],xi:'Naik 1 untuk setiap 2 ke kanan: m = 1/2.'},
+{s:'B',q:'Line B in Figure 3.4 passes through (3, 4) and (5, 2). Find its gradient.',qi:'Garis B pada Gambar 3.4 melalui (3, 4) dan (5, 2). Tentukan gradiennya.',g:[[3,4],[5,2],[0,6],[0,5]],a:-1,x:[two(3,4,5,2),`= ${f('−2','2')} = −1`],xi:'Turun 2 untuk setiap 2 ke kanan: m = −1.'},
+{s:'B',t:'mc',q:'What is the gradient of a horizontal line?',qi:'Berapa gradien garis horizontal?',o:['0','1','undefined','−1'],a:0,x:['Any two points have the same y, so rise = 0 and m = 0 ÷ run = 0.'],xi:'Kenaikan (rise) selalu 0, sehingga m = 0.'},
+{s:'B',t:'mc',q:'What is the gradient of a vertical line?',qi:'Berapa gradien garis vertikal?',o:['0','1','undefined (infinite)','It depends on the length'],a:2,x:['Any two points have the same x, so run = 0. Dividing by 0 is impossible, so m is undefined.'],xi:'Run selalu 0, dan pembagian dengan 0 tidak terdefinisi.'},
+{s:'B',t:'mc',q:'Reading from left to right, a line goes downhill. Its gradient is…',qi:'Dibaca dari kiri ke kanan, garis menurun. Gradiennya…',o:['positive','negative','zero','undefined'],a:1,x:['As x increases, y decreases, so rise is negative while run is positive. Negative ÷ positive = negative.'],xi:'x bertambah tetapi y berkurang, jadi gradien negatif.'},
+{s:'B',t:'mc',q:'Activity 3.1: does it matter which point you call (x₁, y₁) and which (x₂, y₂)?',qi:'Apakah berpengaruh titik mana yang disebut (x₁, y₁) dan mana (x₂, y₂)?',o:['Yes: the sign of m changes','No: m is the same either way','Yes: you get the reciprocal','Only if x₁ < x₂'],a:1,x:[`${f('y₁ − y₂','x₁ − x₂')} = ${f('−(y₂ − y₁)','−(x₂ − x₁)')} = ${f('y₂ − y₁','x₂ − x₁')}`,'Both signs change, so they cancel.'],xi:'Pembilang dan penyebut sama-sama berubah tanda, jadi hasilnya sama.'},
+{s:'B',t:'mc',q:'Which line is the steepest?',qi:'Garis mana yang paling curam?',o:['m = 3','m = −5','m = ½','m = 0'],a:1,x:['Steepness depends on the size of m, ignoring the sign: |−5| = 5 is the largest.','The sign only tells you the direction (uphill or downhill).'],xi:'Kecuraman dilihat dari nilai mutlak m. |−5| = 5 paling besar; tanda hanya menunjukkan arah.'},
+{s:'B',q:'The line in the graph passes through (0, 1) and (4, −1). Find its gradient.',qi:'Garis pada grafik melalui (0, 1) dan (4, −1). Tentukan gradiennya.',g:[[0,1],[4,-1],[-1,5],[-3,3]],a:-.5,x:[two(0,1,4,-1),`= ${f('−2','4')} = −${f(1,2)}`],xi:'Turun 2 untuk 4 ke kanan: m = −1/2.'},
+{s:'C',q:'In Figure 3.3, A is (2, 4), B is (6, k) and the gradient of AB is ¾. Find k.',qi:'Pada Gambar 3.3, A(2, 4), B(6, k), dan gradien AB = ¾. Tentukan k.',a:7,x:[`${f('k − 4','6 − 2')} = ${f(3,4)}`,`${f('k − 4','4')} = ${f(3,4)} ⇒ k − 4 = 3 ⇒ k = 7`],xi:'Run = 4, sehingga rise harus 3. Jadi k = 4 + 3 = 7.'},
+{s:'C',q:'P(1, k) and Q(4, 11). The gradient of PQ is 2. Find k.',qi:'P(1, k) dan Q(4, 11). Gradien PQ adalah 2. Tentukan k.',a:5,x:[`${f('11 − k','4 − 1')} = 2 ⇒ 11 − k = 6 ⇒ k = 5`],xi:'Kalikan silang: 11 − k = 2 × 3 = 6, jadi k = 5.'},
+{s:'C',q:'The line through (k, 3) and (5, 9) has gradient 3. Find k.',qi:'Garis melalui (k, 3) dan (5, 9) memiliki gradien 3. Tentukan k.',a:3,x:[`${f('9 − 3','5 − k')} = 3 ⇒ 6 = 3(5 − k) ⇒ 5 − k = 2 ⇒ k = 3`],xi:'6 = 3(5 − k), jadi 5 − k = 2 dan k = 3.'},
+{s:'C',q:'The line through (2, −1) and (6, k) has gradient −½. Find k.',qi:'Garis melalui (2, −1) dan (6, k) memiliki gradien −½. Tentukan k.',a:-3,x:[`${f('k − (−1)','6 − 2')} = −${f(1,2)} ⇒ ${f('k + 1','4')} = −${f(1,2)}`,'k + 1 = −2 ⇒ k = −3'],xi:'k + 1 = 4 × (−1/2) = −2, jadi k = −3.'},
+{s:'C',q:'The line through (−1, 4) and (3, k) is horizontal. Find k.',qi:'Garis melalui (−1, 4) dan (3, k) horizontal. Tentukan k.',a:4,x:['Horizontal ⇒ m = 0 ⇒ rise = 0, so both y-coordinates are equal: k = 4.'],xi:'Garis horizontal berarti nilai y sama, jadi k = 4.'},
+{s:'C',q:'The line through (k, 2) and (3k, 10) has gradient 2, where k ≠ 0. Find k.',qi:'Garis melalui (k, 2) dan (3k, 10) memiliki gradien 2, k ≠ 0. Tentukan k.',a:2,x:[`${f('10 − 2','3k − k')} = ${f(8,'2k')} = ${f(4,'k')} = 2 ⇒ k = 2`],xi:'8/(2k) = 4/k = 2, jadi k = 2.'},
+{s:'D',q:'A line has gradient 2. What is the gradient of a line perpendicular to it?',qi:'Sebuah garis bergradien 2. Berapa gradien garis yang tegak lurus dengannya?',a:-.5,x:[`m₂ = −${f(1,'m₁')} = −${f(1,2)}`,`Check: 2 × (−${f(1,2)}) = −1 ✓`],xi:'Balik pecahannya (2 → 1/2) lalu ubah tandanya: −1/2.'},
+{s:'D',q:'A line has gradient −¾. Find the gradient of a perpendicular line.',qi:'Sebuah garis bergradien −¾. Tentukan gradien garis yang tegak lurus.',a:4/3,tol:.01,x:[`Flip ${f(3,4)} → ${f(4,3)} and change the sign: m₂ = ${f(4,3)}`,`Check: −${f(3,4)} × ${f(4,3)} = −1 ✓`],xi:'Balik −3/4 menjadi −4/3 lalu ubah tanda: 4/3.'},
+{s:'D',q:'A line has gradient 5. What is the gradient of a line parallel to it?',qi:'Sebuah garis bergradien 5. Berapa gradien garis yang sejajar dengannya?',a:5,x:['Parallel lines have equal gradients: m₂ = m₁ = 5.'],xi:'Garis sejajar memiliki gradien yang sama: 5.'},
+{s:'D',q:'Find the gradient of a line perpendicular to a line with gradient −1.',qi:'Tentukan gradien garis yang tegak lurus garis bergradien −1.',a:1,x:[`m₂ = −${f(1,'−1')} = 1`,'Check: −1 × 1 = −1 ✓'],xi:'−1 × 1 = −1, jadi m₂ = 1.'},
+{s:'D',q:'Activity 3.2: L₁ joins (0, 2) to (4, 4). L₂ is perpendicular to L₁. Find m₂.',qi:'L₁ melalui (0, 2) dan (4, 4). L₂ tegak lurus L₁. Tentukan m₂.',g:[[0,2],[4,4],[-1,5],[-1,5]],a:-2,x:[`m₁ = ${f('4 − 2','4 − 0')} = ${f(1,2)}`,`m₂ = −${f(1,'½')} = −2`,`Check: ${f(1,2)} × (−2) = −1 ✓`],xi:'m₁ = 1/2, sehingga m₂ = −2 dan m₁m₂ = −1.'},
+{s:'D',t:'mc',q:'m₁ = 3/2 and m₂ = −2/3. The two lines are…',qi:'m₁ = 3/2 dan m₂ = −2/3. Kedua garis…',o:['parallel','perpendicular','neither'],a:1,x:[`${f(3,2)} × (−${f(2,3)}) = −1, so the lines are perpendicular.`],xi:'Hasil kalinya −1, jadi tegak lurus.'},
+{s:'D',t:'mc',q:'m₁ = 4 and m₂ = −4. The two lines are…',qi:'m₁ = 4 dan m₂ = −4. Kedua garis…',o:['parallel','perpendicular','neither'],a:2,x:['4 ≠ −4, so not parallel.','4 × (−4) = −16 ≠ −1, so not perpendicular.','Changing the sign alone is not enough: you must also take the reciprocal.'],xi:'Bukan sejajar dan bukan tegak lurus. Untuk tegak lurus, pecahan harus dibalik dan tandanya diubah.'},
+{s:'D',t:'mc',q:'Line 1 passes through (1, 1) and (3, 5). Line 2 passes through (0, −2) and (2, 2). The lines are…',qi:'Garis 1 melalui (1, 1) dan (3, 5). Garis 2 melalui (0, −2) dan (2, 2). Kedua garis…',o:['parallel','perpendicular','neither'],a:0,x:[`m₁ = ${f(4,2)} = 2, &nbsp; m₂ = ${f('2 − (−2)','2 − 0')} = ${f(4,2)} = 2`,'Equal gradients ⇒ parallel.'],xi:'Kedua gradien sama dengan 2, jadi sejajar.'},
+{s:'D',t:'mc',q:'Line 1 passes through (0, 0) and (2, 3). Line 2 passes through (1, 4) and (4, 2). The lines are…',qi:'Garis 1 melalui (0, 0) dan (2, 3). Garis 2 melalui (1, 4) dan (4, 2). Kedua garis…',o:['parallel','perpendicular','neither'],a:1,x:[`m₁ = ${f(3,2)}, &nbsp; m₂ = ${f('2 − 4','4 − 1')} = −${f(2,3)}`,`${f(3,2)} × (−${f(2,3)}) = −1 ⇒ perpendicular`],xi:'m₁ × m₂ = −1, jadi tegak lurus.'},
+{s:'D',q:'The line through (1, 2) and (3, k) is perpendicular to a line with gradient ½. Find k.',qi:'Garis melalui (1, 2) dan (3, k) tegak lurus garis bergradien ½. Tentukan k.',a:-2,x:['Required gradient = −2 (perpendicular to ½).',`${f('k − 2','3 − 1')} = −2 ⇒ k − 2 = −4 ⇒ k = −2`],xi:'Gradien yang diperlukan −2. Maka k − 2 = −4, k = −2.'},
+{s:'D',q:'The line through (k, 1) and (4, 7) is parallel to the line through (0, 0) and (1, 3). Find k.',qi:'Garis melalui (k, 1) dan (4, 7) sejajar garis melalui (0, 0) dan (1, 3). Tentukan k.',a:2,x:['Gradient of second line = 3/1 = 3.',`${f('7 − 1','4 − k')} = 3 ⇒ 6 = 3(4 − k) ⇒ 4 − k = 2 ⇒ k = 2`],xi:'Gradien harus 3. 6 = 3(4 − k), jadi k = 2.'},
+{s:'D',t:'mc',q:'A line is perpendicular to a horizontal line. Its gradient is…',qi:'Sebuah garis tegak lurus garis horizontal. Gradiennya…',o:['0','1','−1','undefined (it is vertical)'],a:3,x:['A line perpendicular to a horizontal line is vertical, so its gradient is undefined.','This is the special case where m₁m₂ = −1 cannot be used.'],xi:'Garis yang tegak lurus garis horizontal adalah garis vertikal, gradiennya tak terdefinisi.'},
+{s:'D',q:'Find the gradient of a line perpendicular to a line with gradient 0.25.',qi:'Tentukan gradien garis yang tegak lurus garis bergradien 0,25.',a:-4,x:[`0.25 = ${f(1,4)}, so m₂ = −4`,'Check: 0.25 × (−4) = −1 ✓'],xi:'0,25 = 1/4. Dibalik menjadi 4, lalu ubah tanda: −4.'},
+{s:'D',t:'mc',q:'Activity 3.3: A → B is “right p, up q”, so m₁ = q/p. Because triangles ABE and BCD are congruent, B → C is…',qi:'Dari A ke B: kanan p, naik q. Karena segitiga ABE dan BCD kongruen, dari B ke C adalah…',o:['right q, down p, so m₂ = −p/q','right p, down q, so m₂ = −q/p','right q, up p, so m₂ = p/q','right p, up q, so m₂ = q/p'],a:0,x:['The congruent triangle BCD is triangle ABE turned through 90°: BD = AE = p (down) and DC = BE = q (right).',`m₁m₂ = ${f('q','p')} × ${f('−p','q')} = −1`],xi:'Segitiga BCD adalah segitiga ABE yang diputar 90°, jadi m₂ = −p/q dan m₁m₂ = −1.'},
+{s:'E',t:'mc',q:'Are A(1, 1), B(3, 5) and C(5, 9) collinear (on the same straight line)?',qi:'Apakah A(1, 1), B(3, 5), dan C(5, 9) segaris (kolinear)?',o:['Yes','No'],a:0,x:[`m<sub>AB</sub> = ${f(4,2)} = 2, &nbsp; m<sub>BC</sub> = ${f(4,2)} = 2`,'Same gradient and a shared point B ⇒ collinear.'],xi:'Gradien AB = gradien BC dan B titik bersama, jadi ketiganya segaris.'},
+{s:'E',q:'(0, 1), (2, 5) and (4, k) lie on the same straight line. Find k.',qi:'(0, 1), (2, 5), dan (4, k) terletak pada satu garis lurus. Tentukan k.',a:9,x:[`Gradient of first two points = ${f('5 − 1','2 − 0')} = 2`,`${f('k − 5','4 − 2')} = 2 ⇒ k − 5 = 4 ⇒ k = 9`],xi:'Gradien harus tetap 2, jadi k − 5 = 4 dan k = 9.'},
+{s:'E',t:'mc',q:'Triangle PQR has P(1, 2), Q(3, 6), R(7, 4). Where is the right angle?',qi:'Segitiga PQR dengan P(1, 2), Q(3, 6), R(7, 4). Di mana sudut siku-sikunya?',o:['at P','at Q','at R','there is no right angle'],a:1,x:[`m<sub>PQ</sub> = ${f(4,2)} = 2, &nbsp; m<sub>QR</sub> = ${f('−2','4')} = −${f(1,2)}, &nbsp; m<sub>PR</sub> = ${f(2,6)} = ${f(1,3)}`,`m<sub>PQ</sub> × m<sub>QR</sub> = 2 × (−${f(1,2)}) = −1 ⇒ PQ ⊥ QR, right angle at Q`],xi:'PQ dan QR tegak lurus (hasil kali −1), dan keduanya bertemu di Q.'},
+{s:'E',t:'mc',q:'A(0, 0), B(4, 1), C(6, 5), D(2, 4). Quadrilateral ABCD is…',qi:'A(0, 0), B(4, 1), C(6, 5), D(2, 4). Segi empat ABCD adalah…',o:['a parallelogram (both pairs of opposite sides parallel)','a rectangle','a trapezium (only one pair parallel)','none of these'],a:0,x:[`m<sub>AB</sub> = ${f(1,4)}, m<sub>DC</sub> = ${f(1,4)} &nbsp; and &nbsp; m<sub>AD</sub> = ${f(4,2)} = 2, m<sub>BC</sub> = ${f(4,2)} = 2`,`Both pairs parallel ⇒ parallelogram. ${f(1,4)} × 2 ≠ −1, so there are no right angles: not a rectangle.`],xi:'Dua pasang sisi berhadapan sejajar, tetapi tidak ada sudut siku-siku, jadi jajargenjang.'},
+{s:'E',q:'A(0, 0), B(4, 2), C(3, 4), D(−1, 2). Find the gradient of BC. (m<sub>AB</sub> = ½. What does this show?)',qi:'A(0, 0), B(4, 2), C(3, 4), D(−1, 2). Tentukan gradien BC. (m<sub>AB</sub> = ½.)',a:-2,x:[two(4,2,3,4),`= ${f(2,'−1')} = −2`,`m<sub>AB</sub> × m<sub>BC</sub> = ${f(1,2)} × (−2) = −1 ⇒ AB ⊥ BC. In the same way CD ∥ AB and DA ∥ BC, so ABCD is a rectangle.`],xi:'m_BC = −2, sehingga AB ⊥ BC. Dengan cara yang sama, ABCD adalah persegi panjang.'},
+{s:'E',q:'A line makes an angle of 45° with the positive x-axis (equal scales). Find its gradient.',qi:'Sebuah garis membentuk sudut 45° dengan sumbu-x positif (skala sama). Tentukan gradiennya.',a:1,x:['m = tan θ = tan 45° = 1'],xi:'m = tan 45° = 1: naik 1 untuk setiap 1 ke kanan.'},
+{s:'E',q:'A line has gradient √3. Find the angle θ it makes with the positive x-axis, in degrees.',qi:'Sebuah garis bergradien √3. Tentukan sudut θ dengan sumbu-x positif (dalam derajat).',a:60,tol:.05,x:['tan θ = √3 ⇒ θ = tan<sup>−1</sup>(√3) = 60°'],xi:'tan 60° = √3, jadi θ = 60°.'},
+{s:'E',q:'Find the angle between the line through (0, 0) and (4, 3) and the positive x-axis. Give your answer to 1 decimal place.',qi:'Tentukan sudut antara garis melalui (0, 0) dan (4, 3) dengan sumbu-x positif, sampai 1 tempat desimal.',a:36.87,tol:.06,x:[`m = ${f(3,4)} = 0.75`,'θ = tan<sup>−1</sup>(0.75) = 36.869…° ≈ 36.9°'],xi:'m = 0,75, lalu θ = tan⁻¹(0,75) ≈ 36,9°.'},
+{s:'E',q:'A road rises 12 m over a horizontal distance of 200 m. What is its gradient (as a decimal)?',qi:'Sebuah jalan naik 12 m pada jarak mendatar 200 m. Berapa gradiennya (desimal)?',a:.06,x:[`m = ${f('rise','run')} = ${f(12,200)} = 0.06`,'Road signs often show this as 6%.'],xi:'m = 12/200 = 0,06 (sering ditulis 6% pada rambu jalan).'},
+{s:'E',q:'A wheelchair ramp has gradient 1/12 and a horizontal length of 6 m. How high does it rise, in metres?',qi:'Sebuah ramp kursi roda bergradien 1/12 dengan panjang mendatar 6 m. Berapa tinggi kenaikannya (meter)?',a:.5,x:[`${f('rise','6')} = ${f(1,12)} ⇒ rise = ${f(6,12)} = 0.5 m`],xi:'Rise = gradien × run = 1/12 × 6 = 0,5 m.'}
+];
+
+let st={};try{st=JSON.parse(localStorage.getItem('grad33')||'{}')}catch(e){st={}}
+const save=()=>{try{localStorage.setItem('grad33',JSON.stringify(st))}catch(e){}};
+let filt='all';
+function parse(v){v=v.trim().toLowerCase().replace(/−/g,'-').replace(/,/g,'.').replace(/\s+/g,'');
+ if(/^(undefined|undef|infinite|infinity|∞|tidakterdefinisi|takterdefinisi)$/.test(v))return'u';
+ v=v.replace(/°|m$/g,'');
+ let m=v.match(/^(-?)(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/);if(m){const d=+m[3];return d?(m[1]?-1:1)*(+m[2])/d:'u'}
+ if(/^-?\d*\.?\d+$/.test(v))return +v;return null}
+function render(){
+ document.getElementById('chips').innerHTML=[['all','All 50'],...Object.entries(S)].map(([k2,n])=>`<button data-f="${k2}" class="${filt===k2?'on':''}">${n}${k2!=='all'?' ('+QS.filter(q=>q.s===k2).length+')':''}</button>`).join('');
+ document.getElementById('qs').innerHTML=QS.map((q,i)=>{if(filt!=='all'&&q.s!==filt)return'';const r=st[i];
+  const body=q.t==='mc'?`<div class="opts">${q.o.map((o,j)=>{let c='';if(r){if(j===q.a&&r.done)c='good';else if(j===r.v&&!r.ok)c='badc'}return`<button data-i="${i}" data-o="${j}" class="${c}">${String.fromCharCode(65+j)}. ${o}</button>`}).join('')}</div>`
+   :`<div class="ansrow"><input id="in${i}" data-i="${i}" inputmode="text" autocomplete="off" placeholder="Your answer" aria-label="Answer to question ${i+1}" value="${r?String(r.raw||'').replace(/"/g,'&quot;'):''}"><button class="pri" data-c="${i}">Check</button></div>`;
+  const fb=r?(r.ok?`<div class="fb ok">Correct! Well done. <span class="id">Benar! Bagus sekali.</span></div>`:`<div class="fb no">Not quite. Try again or read the explanation. <span class="id">Belum tepat. Coba lagi atau baca pembahasannya.</span></div>`):'';
+  return`<div class="q ${r?(r.ok?'right':'wrong'):''}" id="q${i}"><div class="qh"><span class="qn">${i+1}</span><div><div class="qs">${S[q.s]}</div><div>${q.q}<span class="id">${q.qi}</span></div></div></div>
+   ${q.g?mini(q.g[0],q.g[1],q.g[2],q.g[3]):''}${body}${fb}
+   <button class="link" data-s="${i}">${r&&r.sol?'Hide':'Show'} explanation</button>
+   <div class="sol ${r&&r.sol?'show':''}"><b>Explanation</b>${q.x.map(l=>`<div class="m">${l}</div>`).join('')}<span class="id">${q.xi}</span>${q.t!=='mc'?`<div class="m" style="margin-top:6px"><b>Answer: ${q.a==='u'?'undefined':fmt(q.a)}</b></div>`:`<div class="m" style="margin-top:6px"><b>Answer: ${String.fromCharCode(65+q.a)}</b></div>`}</div></div>`}).join('');
+ const n=Object.values(st).filter(r=>r.ok).length;
+ document.getElementById('scoreTxt').textContent=`${n} / 50 correct`;document.getElementById('meterBar').style.width=(n*2)+'%';
+}
+function fmt(a){const fr=[[.75,'3/4 (0.75)'],[.4,'2/5 (0.4)'],[.5,'1/2 (0.5)'],[-1.5,'−3/2 (−1.5)'],[-.5,'−1/2 (−0.5)']];const h=fr.find(p=>p[0]===a);if(h)return h[1];
+ if(Math.abs(a-2/3)<1e-9)return'2/3';if(Math.abs(a-4/3)<1e-9)return'4/3';if(a===36.87)return'36.9°';if(a===60)return'60°';if(a===.5)return'0.5';return neg(a)}
+function check(i){const q=QS[i],el=document.getElementById('in'+i);const raw=el.value,v=parse(raw);
+ const ok=v!==null&&(q.a==='u'?v==='u':(v!=='u'&&Math.abs(v-q.a)<=(q.tol||1e-6)));
+ st[i]={raw,ok,done:ok,sol:ok||(st[i]&&st[i].sol)||false};if(v===null){st[i].ok=false}save();render();const n=document.getElementById('in'+i);if(n&&!ok)n.focus()}
+document.getElementById('qs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.c!==undefined)check(+b.dataset.c);
+ else if(b.dataset.o!==undefined){const i=+b.dataset.i,j=+b.dataset.o,ok=j===QS[i].a;st[i]={v:j,ok,done:ok,sol:ok||(st[i]&&st[i].sol)||false};save();render()}
+ else if(b.dataset.s!==undefined){const i=+b.dataset.s;st[i]=st[i]||{ok:false,done:false,raw:''};st[i].sol=!st[i].sol;if(!st[i].sol&&st[i].ok===false&&!st[i].raw&&st[i].v===undefined)delete st[i];save();render()}});
+document.getElementById('qs').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input')){e.preventDefault();check(+e.target.dataset.i)}});
+document.getElementById('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filt=b.dataset.f;render()});
+let armed=false;const rb=document.getElementById('resetBtn');
+rb.onclick=()=>{if(!armed){armed=true;rb.textContent='Click again to confirm reset';setTimeout(()=>{armed=false;rb.textContent='Reset all answers'},3000);return}st={};save();armed=false;rb.textContent='Reset all answers';render()};
+render();
+}
+</script>
+</body>
+</html>
